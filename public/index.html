@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pro Chat - Real Voice</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Emoji Picker -->
+  <script src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.21.3/index.js" type="module"></script>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+  <script src="/socket.io/socket.io.js"></script>
+
+</head>
+
+<body class="bg-slate-900 h-screen flex justify-center items-center">
+
+<div class="w-[360px] h-[600px] bg-slate-950 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+
+  <!-- HEADER -->
+  <div class="flex items-center gap-3 p-3 bg-blue-600 text-white">
+    <img src="https://i.pravatar.cc/150" class="w-10 h-10 rounded-full">
+    <div class="flex-1">
+      <h3 class="font-semibold"><input id="username" placeholder="Enter name"
+ class="w-full px-3 py-2 bg-slate-800 text-white rounded mb-2"></h3>
+      <p class="text-xs text-green-200 animate-pulse">Online</p>
+      <div id="onlineBox" class="text-xs text-green-200 mt-1 max-h-12 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- CHAT MODES -->
+  <div class="p-2 flex gap-2 bg-slate-800 border-b border-slate-700">
+    <button onclick="setChatMode('public')" id="modePublic" class="flex-1 px-2 py-1 bg-blue-500 rounded text-xs text-white">Public</button>
+    <button onclick="setChatMode('group')" id="modeGroup" class="flex-1 px-2 py-1 bg-slate-600 rounded text-xs text-white">Group</button>
+    <button onclick="setChatMode('private')" id="modePrivate" class="flex-1 px-2 py-1 bg-slate-600 rounded text-xs text-white">Private</button>
+  </div>
+
+  <!-- SELECT RECIPIENT (for private/group) -->
+  <div id="recipientBox" class="hidden p-2 bg-slate-800 border-b border-slate-700">
+    <select id="recipientSelect" class="w-full px-2 py-1 bg-slate-700 text-white rounded text-xs">
+      <option value="">Select user...</option>
+    </select>
+  </div>
+
+  <!-- GROUP ROOM INPUT -->
+  <div id="groupRoomBox" class="hidden p-2 bg-slate-800 border-b border-slate-700 flex gap-2">
+    <input id="groupRoomInput" type="text" placeholder="Room name..." class="flex-1 px-2 py-1 bg-slate-700 text-white rounded text-xs outline-none">
+    <button onclick="joinGroupRoom()" class="px-3 py-1 bg-blue-500 rounded text-xs text-white">Join</button>
+  </div>
+  <div id="groupRoomDisplay" class="hidden px-2 py-1 bg-slate-700 text-xs text-green-300 border-b border-slate-600"></div>
+
+
+  <!-- CHAT -->
+  <div id="chatBox" class="flex-1 p-3 space-y-2 overflow-y-auto text-white"></div>
+
+  <!-- RECORD BAR -->
+  <div id="recordBar" class="hidden bg-red-600 text-white p-2 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <i class="fas fa-microphone animate-pulse"></i>
+      <span id="timer">00:00</span>
+    </div>
+
+    <div class="flex gap-1">
+      <span class="wave"></span><span class="wave"></span><span class="wave"></span>
+      <span class="wave"></span><span class="wave"></span>
+    </div>
+
+    <button onclick="stopRecording()" class="font-bold">Send</button>
+  </div>
+
+  <!-- INPUT -->
+  <div id="typing" class="hidden text-xs text-gray-300 px-3 mb-2"></div>
+  <div class="p-3 flex items-center gap-2 bg-slate-900">
+
+    <!-- Emoji -->
+    <button onclick="toggleEmoji()" class="text-yellow-400 text-xl">😊</button>
+
+    <input id="messageInput" type="text"
+      class="flex-1 px-4 py-2 rounded-full bg-slate-800 text-white outline-none"
+      placeholder="Type a message...">
+
+    <!-- Mic -->
+    <button id="micBtn" class="text-red-500 text-xl">
+      <i class="fas fa-microphone"></i>
+    </button>
+
+    <!-- Send -->
+    <button onclick="sendMessage()" class="bg-blue-500 p-3 rounded-full">
+      <i class="fas fa-paper-plane text-white"></i>
+    </button>
+  </div>
+
+  <!-- Emoji Picker -->
+  <emoji-picker id="emojiPicker" class="hidden absolute bottom-20 left-2"></emoji-picker>
+
+</div>
+<script src="chat.js"></script>
+<style>
+.wave {
+  width: 4px;
+  height: 15px;
+  background: white;
+  animation: wave 1s infinite;
+}
+.wave:nth-child(2){animation-delay:.1s}
+.wave:nth-child(3){animation-delay:.2s}
+.wave:nth-child(4){animation-delay:.3s}
+.wave:nth-child(5){animation-delay:.4s}
+
+@keyframes wave {
+  0%,100%{height:5px}
+  50%{height:20px}
+}
+</style>
+
+</body>
+</html>
